@@ -21,19 +21,19 @@
 
 ```
 键盘 ─► KeyBindings（[io4]/[button]） ─┐
-                                        ├─► InputRouter.Tick ─► recon_SetSwitch / recon_SetSystemSwitch
-[mai2io] DLL ─► mai2_io_get_opbtns ─────┤                       recon_InsertCoin
+                                        ├─► InputRouter.Tick ─► Host input unit
+[mai2io] DLL ─► mai2_io_get_opbtns ─────┤                       Host coin unit
                  mai2_io_get_gamebtns ──┘        │
                                                   ▼
-                                shim InputUnit 值（id："button_01".."select"、"test"、"service"）
+                                Host input unit 值（id："button_01".."select"、"test"、"service"）
                                                   │
                                                   ▼
                     游戏：AMDaemon.Input.Players[i].GetSwitch(id) / Input.System.GetSwitch(id)
                           IO/Jvs.cs JvsSwitch -> Manager.InputManager
 ```
 
-- **键盘**：Mod 轮询配置的按键，生成 `InputSnapshot`，并按 segatools 的极性应用——环键为低有效（`JvsButtonIDEnum` 里 `button_0x` 的 `invert=1`），Select 与 Test / Service 为高有效（`invert=0`）。Test / Service 进 shim 的 **system** unit（id 为 `test` / `service`）；环键与 Select 进玩家 unit（`button_01`..`button_08` / `select`）。
-- **IO DLL**：托管的 `[mai2io]` DLL 提供 `opbtns`（bit 0 test、1 service、2 coin）和每玩家的 9 位 `gamebtns`（bit 0..7 环键、bit 8 Select）。Mod 把它们映射进同一个 snapshot，所以两条路径最终都调用同一组 `recon_*`。DLL 一旦提供帧就完全取代键盘来源，与 segatools 的 `mai2io.dll` 行为一致。
+- **键盘**：Mod 轮询配置的按键，生成 `InputSnapshot`，并按 segatools 的极性应用——环键为低有效（`JvsButtonIDEnum` 里 `button_0x` 的 `invert=1`），Select 与 Test / Service 为高有效（`invert=0`）。Test / Service 进 Host 的 **system** unit；环键与 Select 进玩家 unit（`button_01`..`button_08` / `select`）。
+- **IO DLL**：托管的 `[mai2io]` DLL 提供 `opbtns`（bit 0 test、1 service、2 coin）和每玩家的 9 位 `gamebtns`（bit 0..7 环键、bit 8 Select）。Mod 把它们映射进同一个 snapshot，所以两条路径最终都写入同一个 input unit。DLL 一旦提供帧就完全取代键盘来源，与 segatools 的 `mai2io.dll` 行为一致。
 - **Coin** 在 router 里是边沿触发：按住不放的键或 opbtn 位只投一枚币。
 
 ## 验证
@@ -45,7 +45,7 @@
 - 1P / 2P Select 都发布在 slot 8，wire 值正确；
 - `[button] enable=0` 抑制环键与 Select，保留 Test / Service / Coin；
 - Coin：每次按下只投一枚，不是每帧一枚，键盘路径与 DLL 路径都一样；
-- 用 fake `mai2io.dll` 提供的 `opbtn` / `gamebtn` 会以相同极性、相同边沿行为到达 `recon_SetSwitch` / `SetSystemSwitch` / `InsertCoin`，poll 失败时全部按键释放（fail closed）。
+- 用 fake `mai2io.dll` 提供的 `opbtn` / `gamebtn` 会以相同极性、相同边沿行为到达 Host 的 switch / system-switch / coin 通道，poll 失败时全部按键释放（fail closed）。
 
 运行时打开 `trace = "trace.jsonl"`（或看控制台）后按键：每次变化会输出一行 `input publish`，带 `p1` / `p2` mask（`bit 8` 为 Select）以及 `test` / `service`；投币会输出 `input coin count=1 total=N`。
 

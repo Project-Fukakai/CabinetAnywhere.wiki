@@ -12,10 +12,10 @@ MelonLoader 的 `OnUpdate` 在 `Main.GameMain.Update` **之后**执行，而游�
 
 | 路径 | segatools 的做法 | 本项目 | 帧 / 时间差 |
 |---|---|---|---|
-| 按键、Select、Test/Service、投币 | daemon 进程轮询键盘，游戏经 IPC 读 daemon 状态 | 进程内 shim，`GameMain.Update` 前缀写入 | 同帧；少一次进程间 IPC |
+| 按键、Select、Test/Service、投币 | daemon 进程轮询键盘，游戏经 IPC 读 daemon 状态 | 进程内 Host/bridge，`GameMain.Update` 前缀写入 | 同帧；少一次进程间 IPC |
 | 键盘触摸（`[touch]` / `[io4]`） | mai2hook 在 daemon 内映射 | 每帧 `TouchBridge.Pump` → `SetNewTouchPanel` | 同帧 |
 | 串口 15070 触摸 | 不支持串口触摸 | 后台线程收帧，帧内注入 | ≤ 1 帧 |
-| 虚拟 Aime 卡（长按回车 / 卡文件） | daemon 读卡文件 | 每帧扫描按键 → `recon_SetAimeCard` | 同帧 |
+| 虚拟 Aime 卡（长按回车 / 卡文件） | daemon 读卡文件 | 每帧扫描按键 → Host 的 Aime 卡注入 | 同帧 |
 | `[aimeio]` DLL（HINATA、PC/SC 等） | daemon 每帧 poll DLL | 每帧 `TryPoll` | 同帧 |
 | 串口 Aime 读卡器 | 不支持串口读卡 | 空闲 20 ms、卡在 100 ms 轮询 | 插入 ≤ ~20 ms + 一次事务；MIFARE 需 4 次串口往返 |
 | LED 灯板 | 真板串口往返 | 进程内虚拟灯板即时 ACK；`ledSerial` 转发 | 不占游戏帧 |

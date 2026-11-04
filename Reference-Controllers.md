@@ -4,7 +4,7 @@
 
 兼容性由两个事实决定：
 
-1. CabinetAnywhere 取代 daemon 与注入器，但它**不直接和硬件对话**。输入来源是**键盘**、托管的 **`mai2io.dll`**（segatools ABI）和托管的 **`aimeio.dll`**。
+1. CabinetAnywhere 取代 daemon 与注入器；输入来源包括**键盘**、托管的 **`mai2io.dll`**（segatools ABI）、托管的 **`aimeio.dll`**，以及内置的串口触摸/读卡器。
 2. 街机的触摸与 LED 是**串口设备**（15070 触摸面板、837-15070-04 灯板，COM3/COM4 与 COM21/COM23）。游戏和本 Mod 都不会去打开这些端口，所以模拟这类串口硬件的项目**需要串口桥**才能用，本项目内置串口桥。
 
 ## 兼容性矩阵
@@ -42,7 +42,7 @@ key2：小键盘 8 9 6 3 2 1 4 7 = 环键，* = Select，F1/F2/F3 同上
 path = "adx_mai2io.dll"
 ```
 
-按它的 README 先启动 `adx-{io4,hid}-server.exe`。DLL 提供的 `opbtns` / `gamebtns` 会经过与键盘相同的 router 到达 `recon_*`。
+按它的 README 先启动 `adx-{io4,hid}-server.exe`。DLL 提供的 `opbtns` / `gamebtns` 会经过与键盘相同的 router 写入 Host 的 input unit。
 
 ## 串口桥的实现
 
@@ -61,11 +61,11 @@ aimeBaud      = 115200
 
 **触摸**：先发 `{RSET}` 再发 `{STAT}`，把面板的 9 字节 `(…7 bytes…)` 帧解码成 34 区 mask，通过与键盘相同的 `Manager.InputManager.SetNewTouchPanel` 注入。若 1 秒内没有新帧，键盘触摸自动接管，面板掉线只是退回原行为，不会让触摸失效。
 
-**Aime**：读卡器原本是 daemon 的职责，所以 Mod 扮演 host：SG-NFC 帧（`0xE0` 同步、`0xD0` 转义、校验和），`GET_FW_VERSION` → `RADIO_ON` → `POLL`；FeliCa 卡使用 IDm 的十进制形式（私服约定），经典 Aime 卡走 `MIFARE_SELECT` → `SET_KEY_AIME` → `READ_BLOCK(2)`，取块尾 10 字节 BCD 作为 20 位 Access Code。读到的卡通过 `recon_SetAimeCard` 进入 shim，与虚拟卡同一条路径。
+**Aime**：读卡器原本是 daemon 的职责，所以 Mod 扮演 host：SG-NFC 帧（`0xE0` 同步、`0xD0` 转义、校验和），`GET_FW_VERSION` → `RADIO_ON` → `POLL`；FeliCa 卡使用 IDm 的十进制形式（私服约定），经典 Aime 卡走 `MIFARE_SELECT` → `SET_KEY_AIME` → `READ_BLOCK(2)`，取块尾 10 字节 BCD 作为 20 位 Access Code。读到的卡通过 `AimeIoHost` 进入托管 bridge，与虚拟卡同一条路径。
 
 **LED**：游戏内的 `Comio` host 由进程内虚拟灯板维持（`Io/VirtualLedBoard` 应答 RESET / BOARD_INFO / PROTOCOL_VER / EEPROM 读写，SDEZ 完成 LED 初始化后持续输出真实 LED 帧）。这些帧会进入 trace 和托管的 `[mai2io]` LED sink；配置 `ledSerial` / `ledSerial2p` 后，同一批 wire 字节会转发给真实 BD15070-4 灯板。
 
-**读卡器灯**：shim 记录游戏设置的 RGB 颜色，串口读卡器通过 SG-NFC `0x81`（地址 `0x08`）收到它。
+**读卡器灯**：Host 记录游戏设置的 RGB 颜色，串口读卡器通过 SG-NFC `0x81`（地址 `0x08`）收到它。
 
 **Wine 注意**：Wine 的 COM 层需要真实 tty。Linux / macOS 的 pty 对会被拒绝（实测 `IOException: Request not supported`），请使用 CH340 / CP2102 / FTDI 之类的 USB 串口，并链接进 prefix：
 

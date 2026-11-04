@@ -70,7 +70,7 @@ Mod 扮演真 daemon 的 host 侧：
 - 经典 Aime 卡走 `MIFARE_SELECT` → `SET_KEY_A` → `AUTHORIZE` → `READ_BLOCK(2)`，取块尾 10 字节 BCD 作为 20 位 Access Code；
 - 读卡器 RGB 灯由游戏下发，通过 SG-NFC `0x81`（地址 `0x08`）转发。
 
-读到的卡会通过 `recon_SetAimeCard` 进入 shim，与虚拟卡走同一条路径。
+读到的卡会通过 `AimeIoHost` 进入托管 bridge，与虚拟卡走同一条路径。
 
 ## 常见读卡器
 
