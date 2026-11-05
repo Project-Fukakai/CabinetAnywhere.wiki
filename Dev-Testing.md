@@ -28,7 +28,7 @@ CabinetAnywhere.Plugin/bin/Release/net35/CabinetAnywhere.Plugin.dll
 
 | 门禁 | 命令 | 预期 |
 |---|---|---|
-| 托管断言 | `dotnet run --project CabinetAnywhere.Tests -c Release` | `PASS 184 / FAIL 0` |
+| 托管断言 | `dotnet run --project CabinetAnywhere.Tests -c Release` | `PASS 155 / FAIL 0` |
 | 全量构建 | `dotnet build CabinetAnywhere.sln -c Release` | 0 error |
 | Plugin | 全量构建产物 | 可加载，707 methods hooked |
 
