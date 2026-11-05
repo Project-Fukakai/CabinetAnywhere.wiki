@@ -16,4 +16,4 @@ Wine 下已验证：完整启动、联网、键盘 / 触摸 / LED / 读卡器流
 - Windows `MAX_PATH`（260）约束游戏与 Unity 本身；路径过深时游戏可能失败。
 - 控制台非 ASCII 输出需要 UTF-8 终端；日志镜像文件始终是 UTF-8。
 - 键盘输入读取 Unity 的按键状态，游戏窗口需要在前台（segatools 用 `GetAsyncKeyState`，不要求焦点）。
-- 当前 Plugin 固定使用内存 hook 路径，旧的 `native` / `dllmap` / `replaceNative` 配置不再改变运行方式。
+- 旧的 `native` / `dllmap` / `replaceNative` 后端选项已移除；当前固定使用内存 hook。

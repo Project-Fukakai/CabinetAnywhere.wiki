@@ -24,7 +24,7 @@ diagnostics   = true
 # externalIo = true
 ```
 
-旧的 `[cabinetanywhere] native` / `dllmap` / `replaceNative` 字段只保留解析兼容，不参与当前 Plugin 的运行时路径；当前固定使用内存中的原版 AMDaemon hook。
+旧的 `native` / `dllmap` / `replaceNative` 后端选项已移除；当前固定使用内存中的原版 AMDaemon hook。
 
 ## 串口与灯板
 

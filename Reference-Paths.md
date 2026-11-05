@@ -1,6 +1,6 @@
 # 安装路径与盘符兼容性
 
-segatools 的 README 要求游戏路径不要放在 `E:\` 或 `Y:\`，且路径不能包含空格、非 ASCII 字符或特殊符号。当前 CabinetAnywhere 不再依赖旧原生 shim 的路径缓冲区，主要限制来自游戏与 Unity 本身。
+segatools 的 README 要求游戏路径不要放在 `E:\` 或 `Y:\`，且路径不能包含空格、非 ASCII 字符或特殊符号。当前 CabinetAnywhere 不再依赖旧原生路径缓冲区，主要限制来自游戏与 Unity 本身。
 
 ## 当前行为
 
